@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Rules AI Chatbot (RAG) — Case Study | Pratik Patel</title>
+<meta name="description" content="An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton, plus facts about the 2026 Asian Games.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pratik Patel">
+<meta property="og:title" content="Sports Rules AI Chatbot (RAG) — Case Study | Pratik Patel">
+<meta property="og:description" content="An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton, plus facts about the 2026 Asian Games.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sports Rules AI Chatbot (RAG) — Case Study | Pratik Patel">
+<meta name="twitter:description" content="An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton, plus facts about the 2026 Asian Games.">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav aria-label="Main">
+  <a href="../../" class="nav-logo" aria-label="Pratik Patel - home">Pratik Patel</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../../#projects">Work</a></li>
+    
+    <li><a href="../../#about">About</a></li>
+    <li><a href="../../#experience">Experience</a></li>
+    <li><a href="../../#testimonials">Feedback</a></li>
+  </ul>
+  <a href="mailto:pratik.frontend.dev@gmail.com" class="nav-cta">Hire Me</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+
+<main id="main" class="case-page">
+  <article>
+    <header class="case-header">
+      <a class="case-crumb" href="../../#projects">← Back to work</a>
+      <p class="project-domain">Case study · AI Chatbot · RAG</p>
+      <h1 class="case-title">Sports Rules AI Chatbot (RAG)</h1>
+      <ul class="case-tags" aria-label="Tech stack">
+        <li class="tag">React 19</li>
+        <li class="tag">Vite</li>
+        <li class="tag">Tailwind CSS</li>
+        <li class="tag">shadcn/ui</li>
+        <li class="tag">Python</li>
+        <li class="tag">FastAPI</li>
+        <li class="tag">Groq (gpt-oss-20b)</li>
+        <li class="tag">Cohere embeddings</li>
+        <li class="tag">Supabase Postgres + pgvector</li>
+        <li class="tag">Vercel</li>
+      </ul>
+
+    </header>
+    <figure class="case-hero"><img src="../../assets/images/projects/sports-rules-ai-chatbot.svg" alt="Illustration representing the Sports Rules AI Chatbot (RAG) project" width="800" height="320"></figure>
+    <!-- IMAGE SLOT (optional): add "images" for this project in content/case-studies.mjs. Nothing renders when it is empty. -->
+
+      <section class="case-section reveal" aria-labelledby="overview">
+        <h2 id="overview">Overview</h2>
+        <div>
+          <p>An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton, plus facts about the 2026 Asian Games. It uses Retrieval-Augmented Generation (RAG), so every answer is grounded in a curated knowledge base and shows the sources it used.</p>
+        </div>
+      </section>
+      <section class="case-section reveal" aria-labelledby="role">
+        <h2 id="role">My Role</h2>
+        <div>
+          <p>Sole developer: I designed and built the full product, from the knowledge base and RAG pipeline to the streaming chat interface and the Vercel deployment.</p>
+        </div>
+      </section>
+      <section class="case-section reveal" aria-labelledby="challenge">
+        <h2 id="challenge">Challenge</h2>
+        <div>
+          <p>General AI models often answer sports rules from memory and confidently get details wrong, such as LBW, DRS or offside. The goal was a chatbot that answers accurately, says &quot;I don't know&quot; when the answer isn't in its sources, and runs entirely on free-tier services.</p>
+        </div>
+      </section>
+      <section class="case-section reveal" aria-labelledby="approach">
+        <h2 id="approach">Approach</h2>
+        <div>
+          <ol class="case-steps">
+            <li><span>Wrote a curated knowledge base of Markdown rule documents, organized by sport and by section heading.</span></li>
+            <li><span>Split documents by heading, so each chunk is one complete rule, then turned each chunk into a vector with Cohere embeddings and stored it in Supabase pgvector.</span></li>
+            <li><span>For every question, the backend finds the most relevant rule sections by meaning (vector similarity), removes duplicate sections, and passes only those to the AI model with strict &quot;answer only from this context&quot; instructions.</span></li>
+            <li><span>Built a React chat interface that streams the answer token by token, shows the source sections under each reply, lets users switch sport, and saves chat sessions in the browser.</span></li>
+            <li><span>Kept the last 20 messages as conversation history, so follow-up questions are understood.</span></li>
+            <li><span>Deployed the FastAPI backend as a Vercel serverless function and the React frontend as a static Vercel site.</span></li>
+          </ol>
+        </div>
+      </section>
+      <section class="case-section reveal" aria-labelledby="problems">
+        <h2 id="problems">Problems I Solved</h2>
+        <div>
+          <ul class="case-list">
+            <li><strong>Duplicate, half-cut context:</strong> Long rules were split into overlapping chunks that crowded out other sections. I increased chunk size and de-duplicated retrieval by section, which fixed incomplete answers.</li>
+            <li><strong>Moving from local to live:</strong> Serverless hosting can't run a local AI model or database, so I swapped Ollama for Groq, sentence-transformers for Cohere, and Chroma for Supabase. Because each piece sat behind a clean interface, the frontend and prompt logic didn't change.</li>
+            <li><strong>Hosted API changes:</strong> A Groq model was renamed after launch. I diagnosed it from the API error and switched to an available model.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="case-section reveal" aria-labelledby="outcome">
+        <h2 id="outcome">Outcome</h2>
+        <div>
+          <ul class="case-list">
+            <li>A working, deployable AI chatbot that cites its sources and refuses to guess outside its knowledge base</li>
+            <li>A pipeline that isn't tied to sports: swapping the Markdown files turns it into a chatbot for HR policies, product manuals or any document set</li>
+          </ul>
+        </div>
+      </section>
+    <nav class="case-nav" aria-label="Case study navigation">
+      <a href="../../#projects"><span class="label">← Back</span><span class="name">Back to work</span></a>
+      <a class="next" href="../ai-built-website-admin-panel/"><span class="label">Next project →</span><span class="name">AI-Built Website &amp; Admin Panel</span></a>
+    </nav>
+  </article>
+</main>
+
+<footer>
+  <div class="footer-logo">Pratik Patel</div>
+  <div class="footer-copy">© 2026 · Built with care, from Ahmedabad ♥</div>
+</footer>
+
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

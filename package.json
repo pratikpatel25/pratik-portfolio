@@ -1,0 +1,12 @@
+{
+  "name": "pratik-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio. `npm run build` regenerates the Work section, GitHub section and /work/<slug>/ pages from content/*.mjs, then lints the output.",
+  "scripts": {
+    "generate": "node scripts/build.mjs",
+    "lint": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs && node scripts/check.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
