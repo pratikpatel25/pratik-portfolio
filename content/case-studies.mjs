@@ -25,13 +25,16 @@ export const caseStudies = [
       summary:
         'An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton. It uses Retrieval-Augmented Generation, so every answer is grounded in a curated knowledge base and cites its sources.',
       tags: ['React', 'FastAPI', 'RAG', 'pgvector', 'Groq'],
-      links: [{ label: 'GitHub', url: 'https://github.com/PratikPatel-bacancy/cricket-chatbot' }],
+      links: [
+        { label: 'Live demo', url: 'https://sports-rules-frontend.vercel.app/' },
+        { label: 'GitHub', url: 'https://github.com/PratikPatel-bacancy/cricket-chatbot' },
+      ],
     },
     stack: [
       'React 19', 'Vite', 'Tailwind CSS', 'shadcn/ui', 'Python', 'FastAPI',
       'Groq (gpt-oss-20b)', 'Cohere embeddings', 'Supabase Postgres + pgvector', 'Vercel',
     ],
-    links: [],
+    links: [{ label: 'Live demo', url: 'https://sports-rules-frontend.vercel.app/' }],
     images: [],
     overview: [
       'An AI chatbot that answers rules questions for cricket, football, basketball, tennis and badminton, plus facts about the 2026 Asian Games. It uses Retrieval-Augmented Generation (RAG), so every answer is grounded in a curated knowledge base and shows the sources it used.',
