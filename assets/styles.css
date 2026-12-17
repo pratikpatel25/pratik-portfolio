@@ -404,3 +404,4 @@ footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 2
 /* the form replaces the "Say Hello" mailto button; the email link below stays */
 .contact-form ~ .contact-links { display: none; }
 .contact-form + .contact-links, .contact-form ~ .contact-email { margin-top: 0; }
+.nowrap { white-space: nowrap; }
