@@ -31,3 +31,33 @@ const navLinks = document.getElementById('navLinks');
 function setNav(open) { navLinks.classList.toggle('open', open); navToggle.classList.toggle('open', open); navToggle.setAttribute('aria-expanded', open); }
 navToggle.addEventListener('click', () => setNav(!navLinks.classList.contains('open')));
 navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
+
+// Contact form: posts as JSON, shows an inline status, falls back to email on failure.
+const cf = document.getElementById('contactForm');
+if (cf) {
+  const status = document.getElementById('cfStatus');
+  const btn = document.getElementById('cfSubmit');
+  const say = (msg, cls) => { status.className = 'form-status ' + (cls || ''); status.textContent = msg; };
+  const fields = [...cf.querySelectorAll('input[required], textarea[required]')];
+  cf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let bad = null;
+    fields.forEach(f => {
+      const invalid = !f.value.trim() || (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
+      f.setAttribute('aria-invalid', invalid);
+      if (invalid && !bad) bad = f;
+    });
+    if (bad) { say('Please fill in your name, a valid email and a message.', 'err'); bad.focus(); return; }
+    btn.disabled = true; say('Sending…');
+    try {
+      const res = await fetch(cf.dataset.endpoint, { method: 'POST', body: new FormData(cf), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('status ' + res.status);
+      cf.reset(); say("Thanks! Your message is on its way. I'll reply by email soon.", 'ok');
+    } catch {
+      say('', 'err');
+      status.append('Sorry, that did not send. Please email ');
+      const a = document.createElement('a'); a.href = 'mailto:pratik.frontend.dev@gmail.com'; a.textContent = 'pratik.frontend.dev@gmail.com';
+      status.append(a, ' instead.');
+    } finally { btn.disabled = false; }
+  });
+}

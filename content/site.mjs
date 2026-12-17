@@ -8,4 +8,7 @@ export const site = {
   // Optional social-share image path relative to the site root, e.g. 'assets/og-image.png'.
   ogImage: 'assets/og-image.png',
   email: 'pratik.frontend.dev@gmail.com',
+  // Contact form endpoint, e.g. 'https://formspree.io/f/abcdwxyz'. While empty, the contact
+  // form is not rendered and visitors use the email and phone links instead.
+  contactFormUrl: 'https://formspree.io/f/mnpvzyol',
 };

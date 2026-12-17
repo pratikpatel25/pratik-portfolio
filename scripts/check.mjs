@@ -62,7 +62,7 @@ for (const page of pages) {
 
   // 6. Empty list items / paragraphs
   if (/<li[^>]*>\s*<\/li>/.test(body)) fail(f, 'empty <li>');
-  if (/<p[^>]*>\s*<\/p>/.test(body)) fail(f, 'empty <p>');
+  if (/<p(?![^>]*form-status)[^>]*>\s*<\/p>/.test(body)) fail(f, 'empty <p>');
 
   // 7. Internal links and fragments resolve
   const baseDir = dirname(join(root, page));
@@ -176,6 +176,24 @@ try {
 } catch (e) { fail('vercel.json', 'invalid: ' + e.message); }
 if (!existsSync(join(root, '.vercelignore'))) fail('.vercelignore', 'missing (source files would be published)');
 for (const p of pages) if (/<script(?![^>]*(?:src=|type="application\/ld\+json"))[^>]*>/.test(read(p))) fail(p, 'inline script would be blocked by the Content-Security-Policy');
+
+// 9e. Contact form (only when an endpoint is configured)
+{
+  const idx = read('index.html');
+  const hasForm = /<form[^>]*id="contactForm"/.test(idx);
+  if (site.contactFormUrl && !hasForm) fail('index.html', 'contactFormUrl is set but the form is missing');
+  if (!site.contactFormUrl && hasForm) fail('index.html', 'form rendered without contactFormUrl');
+  if (hasForm) {
+    if (!/^https:\/\//.test(site.contactFormUrl)) fail('content/site.mjs', 'contactFormUrl must be https');
+    const form = idx.match(/<form[\s\S]*?<\/form>/)[0];
+    for (const m of form.matchAll(/<(?:input|textarea)\b[^>]*\bid="([^"]+)"[^>]*>/g))
+      if (!/type="hidden"/.test(m[0]) && !new RegExp(`<label for="${m[1]}"`).test(form)) fail('index.html', `form field #${m[1]} has no label`);
+    if (!/name="_gotcha"/.test(form)) fail('index.html', 'form is missing the spam honeypot');
+    const host = new URL(site.contactFormUrl).origin;
+    const csp = JSON.parse(read('vercel.json')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
+    if (!csp.includes(`connect-src 'self' ${host}`) || !csp.includes(host + ' ')) fail('vercel.json', `CSP does not allow ${host}`);
+  }
+}
 
 // 10. Banned strings anywhere the site could publish them
 const publishable = [...pages, 'assets/styles.css', 'assets/site.js', 'package.json'];

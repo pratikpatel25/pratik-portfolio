@@ -96,6 +96,22 @@ function caseSchema(p, url, image, desc) {
   return ldScript({ '@context': 'https://schema.org', '@graph': graph });
 }
 
+function contactFormHtml() {
+  const url = site.contactFormUrl;
+  if (!url) return '';
+  return `  <form class="contact-form" id="contactForm" action="${esc(url)}" method="POST" novalidate data-endpoint="${esc(url)}">
+    <div class="form-row">
+      <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
+      <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="150"></div>
+    </div>
+    <div class="field"><label for="cf-message">How can I help?</label><textarea id="cf-message" name="message" rows="5" required maxlength="3000"></textarea></div>
+    <input type="hidden" name="_subject" value="New message from the portfolio">
+    <div class="hp" aria-hidden="true"><label for="cf-website">Leave this field empty</label><input id="cf-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+    <button type="submit" class="btn-primary" id="cfSubmit">Send message →</button>
+    <p class="form-status" id="cfStatus" role="status" aria-live="polite"></p>
+  </form>`;
+}
+
 function workCard(p, i) {
   const c = p.card;
   const illo = illustrationOf(p);
@@ -168,6 +184,7 @@ function fillRegion(html, name, body) {
 let index = readFileSync(join(root, 'index.html'), 'utf8');
 index = fillRegion(index, 'stats', statsHtml);
 index = fillRegion(index, 'work', workHtml);
+index = fillRegion(index, 'contactform', contactFormHtml());
 {
   const title = index.match(/<title>([^<]*)<\/title>/)[1];
   const desc = index.match(/<meta name="description" content="([^"]*)"/)[1];

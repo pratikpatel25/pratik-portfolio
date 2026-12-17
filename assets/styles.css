@@ -382,3 +382,25 @@ footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 2
 .case-hero { margin: 0 0 8px; border: 1px solid var(--border); overflow: hidden; background: var(--card); }
 .case-hero img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .project-card:hover .pv-img { transform: none; } }
+
+/* ---------- contact form ---------- */
+.contact-form { max-width: 620px; margin: 0 auto 48px; text-align: left; position: relative; }
+.contact-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.contact-form .field { margin-bottom: 16px; }
+.contact-form label { display: block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.contact-form input, .contact-form textarea { width: 100%; background: var(--card); border: 1px solid rgba(255,255,255,0.12); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 1rem; padding: 14px 16px; border-radius: 0; transition: border-color 0.3s; }
+.contact-form textarea { resize: vertical; min-height: 130px; }
+.contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--accent); }
+.contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.contact-form [aria-invalid="true"] { border-color: #ff6b6b; }
+.contact-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form button { cursor: pointer; border: none; }
+.contact-form button[disabled] { opacity: 0.6; cursor: progress; }
+.form-status { min-height: 1.5em; margin-top: 16px; font-size: 0.95rem; color: var(--muted); }
+.form-status.ok { color: #4aff8b; }
+.form-status.err { color: #ff8a8a; }
+.form-status a { color: var(--accent); }
+@media (max-width: 640px) { .contact-form .form-row { grid-template-columns: 1fr; gap: 0; } .contact-form button { width: 100%; } }
+/* the form replaces the "Say Hello" mailto button; the email link below stays */
+.contact-form ~ .contact-links { display: none; }
+.contact-form + .contact-links, .contact-form ~ .contact-email { margin-top: 0; }
