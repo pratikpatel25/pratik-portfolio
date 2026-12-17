@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { showGithubSection } from '../content/github-repos.mjs';
+import { site } from '../content/site.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -109,6 +110,72 @@ if (showGithubSection && !/<h2[^>]*>Open source &amp; code<\/h2>/.test(index)) f
 if (/Lines Shipped/.test(index)) fail('index.html', '"Lines Shipped" stat should be replaced');
 for (const c of index.matchAll(/<article class="project-card[\s\S]*?<\/article>/g))
   if (!/Read case study/.test(c[0])) fail('index.html', 'project card without "Read case study" link');
+
+// 9b. SEO: canonical, social image, sitemap and robots
+if (site.siteUrl) {
+  if (/\/$/.test(site.siteUrl)) fail('content/site.mjs', 'siteUrl must not end with a slash');
+  const imgFiles = (h) => [...h.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]+)"/g)].map((m) => m[1]);
+  for (const p of pages) {
+    const h = read(p);
+    const expected = p === 'index.html' ? `${site.siteUrl}/` : `${site.siteUrl}/${rel(p).replace(/index\.html$/, '')}`;
+    const canon = h.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    if (canon !== expected) fail(p, `canonical is "${canon}", expected "${expected}"`);
+    if (!h.includes(`<meta property="og:url" content="${expected}">`)) fail(p, 'og:url missing or does not match canonical');
+    const imgs = imgFiles(h);
+    if (!imgs.length) fail(p, 'no og:image / twitter:image');
+    for (const u of imgs) {
+      const path = u.replace(site.siteUrl + '/', '');
+      if (!u.startsWith(site.siteUrl + '/') || !existsSync(join(root, path))) fail(p, `social image does not exist: ${u}`);
+      else if (!/\.(png|jpe?g)$/i.test(path)) fail(p, `social image must be PNG or JPG: ${u}`);
+    }
+    if (!/<meta name="twitter:card" content="summary_large_image">/.test(h)) fail(p, 'twitter:card should be summary_large_image');
+  }
+  const sm = existsSync(join(root, 'sitemap.xml')) ? read('sitemap.xml') : '';
+  if (!sm) fail('sitemap.xml', 'missing');
+  for (const p of pages) {
+    const loc = p === 'index.html' ? `${site.siteUrl}/` : `${site.siteUrl}/${rel(p).replace(/index\.html$/, '')}`;
+    if (!sm.includes(`<loc>${loc}</loc>`)) fail('sitemap.xml', `missing ${loc}`);
+  }
+  const rb = existsSync(join(root, 'robots.txt')) ? read('robots.txt') : '';
+  if (!rb.includes(`Sitemap: ${site.siteUrl}/sitemap.xml`)) fail('robots.txt', 'missing or has no Sitemap line');
+  if (/^Disallow:\s*\/\s*$/m.test(rb)) fail('robots.txt', 'blocks the whole site');
+  if (!/<meta name="robots" content="noindex">/.test(read('work/index.html'))) fail('work/index.html', 'redirect page should be noindex');
+}
+
+// 9c. SEO: structured data parses, title/description lengths, image alt text
+for (const p of pages) {
+  const h = read(p);
+  const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!blocks.length) fail(p, 'no JSON-LD structured data');
+  for (const m of blocks) {
+    let data;
+    try { data = JSON.parse(m[1]); } catch (e) { fail(p, 'invalid JSON-LD: ' + e.message); continue; }
+    if (data['@context'] !== 'https://schema.org') fail(p, 'JSON-LD @context should be https://schema.org');
+    const nodes = data['@graph'] || [data];
+    const types = nodes.map((n) => n['@type']);
+    if (p === 'index.html' && site.siteUrl) for (const t of ['WebSite', 'ProfilePage', 'Person', 'ProfessionalService']) if (!types.includes(t)) fail(p, `JSON-LD missing ${t}`);
+    if (p !== 'index.html' && site.siteUrl) for (const t of ['BreadcrumbList', 'CreativeWork']) if (!types.includes(t)) fail(p, `JSON-LD missing ${t}`);
+    const ids = new Set(nodes.map((n) => n['@id']).filter(Boolean));
+    const refs = JSON.stringify(nodes).match(/"@id":"[^"]+"/g) || [];
+    void ids; void refs;
+  }
+  const title = h.match(/<title>([^<]*)<\/title>/)?.[1].replace(/&amp;/g, '&') ?? '';
+  const desc = h.match(/<meta name="description" content="([^"]*)"/)?.[1].replace(/&amp;/g, '&') ?? '';
+  if (title.length > 65) fail(p, `title is ${title.length} characters (keep it under about 60)`);
+  if (desc.length < 70 || desc.length > 165) fail(p, `meta description is ${desc.length} characters (aim for 70-160)`);
+  for (const m of stripNonText(h).matchAll(/<img\b[^>]*>/g)) if (/\balt=""/.test(m[0]) && !/aria-hidden/.test(m[0])) fail(p, 'content image with empty alt: ' + m[0].slice(0, 80));
+}
+
+// 9d. Hosting hygiene: 404 page, valid vercel.json with security headers, nothing private published
+if (!existsSync(join(root, '404.html'))) fail('404.html', 'missing');
+else if (!/<meta name="robots" content="noindex">/.test(read('404.html'))) fail('404.html', 'should be noindex');
+try {
+  const v = JSON.parse(read('vercel.json'));
+  const keys = (v.headers || []).flatMap((h) => h.headers.map((x) => x.key));
+  for (const k of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy']) if (!keys.includes(k)) fail('vercel.json', `missing ${k} header`);
+} catch (e) { fail('vercel.json', 'invalid: ' + e.message); }
+if (!existsSync(join(root, '.vercelignore'))) fail('.vercelignore', 'missing (source files would be published)');
+for (const p of pages) if (/<script(?![^>]*(?:src=|type="application\/ld\+json"))[^>]*>/.test(read(p))) fail(p, 'inline script would be blocked by the Content-Security-Policy');
 
 // 10. Banned strings anywhere the site could publish them
 const publishable = [...pages, 'assets/styles.css', 'assets/site.js', 'package.json'];

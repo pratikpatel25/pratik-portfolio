@@ -333,6 +333,11 @@ footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 2
 .case-table tr:last-child td { border-bottom: none; }
 .case-table td a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(110,168,254,0.4); }
 .case-table td a:hover { border-color: var(--accent); }
+.case-more { margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08); }
+.case-more h2 { font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; font-family: 'DM Sans', sans-serif; }
+.case-more ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.case-more a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; font-size: 15px; }
+.case-more a:hover, .case-more a:focus-visible { color: var(--accent2); border-bottom-color: var(--accent2); }
 .case-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 32px; }
 .case-nav a { display: block; background: var(--card); border: 1px solid var(--border); padding: 30px 32px; text-decoration: none; transition: border-color 0.4s; }
 .case-nav a:hover { border-color: rgba(110,168,254,0.4); }

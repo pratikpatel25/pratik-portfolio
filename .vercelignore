@@ -1,0 +1,5 @@
+# Source and tooling are not part of the published site (pages are pre-rendered).
+scripts/
+content/
+package.json
+node_modules/

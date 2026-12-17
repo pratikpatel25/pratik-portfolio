@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pratik-portfolio-sooty.vercel.app/sitemap.xml

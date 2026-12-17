@@ -37,6 +37,65 @@ function extLinks(links) {
 }
 
 // ---------- index.html regions ----------
+
+// ---------- structured data (JSON-LD) ----------
+const PERSON_ID = site.siteUrl ? `${site.siteUrl}/#person` : '#person';
+const personNode = {
+  '@type': 'Person',
+  '@id': PERSON_ID,
+  name: site.name,
+  jobTitle: 'Senior UI Developer',
+  description: 'Senior UI Developer and UI/UX designer with 8+ years of experience in React, Next.js, TypeScript, WordPress and AI-driven web development.',
+  email: site.email,
+  ...(site.siteUrl ? { url: `${site.siteUrl}/` } : {}),
+  address: { '@type': 'PostalAddress', addressLocality: 'Ahmedabad', addressRegion: 'Gujarat', addressCountry: 'IN' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Gujarat Technological University' },
+  sameAs: [
+    'https://github.com/pratikpatel25',
+    'https://www.linkedin.com/in/pratik-patel-21355a159/',
+    'https://www.behance.net/pratikpatel173',
+  ],
+  knowsAbout: ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'UI/UX Design', 'Figma', 'WordPress', 'SEO', 'Web accessibility', 'AI-driven web development'],
+};
+const ldScript = (obj) => `<script type="application/ld+json">\n${JSON.stringify(obj).replace(/</g, '\\u003c')}\n</script>`;
+function homeSchema() {
+  if (!site.siteUrl) return ldScript({ '@context': 'https://schema.org', ...personNode });
+  const base = site.siteUrl;
+  return ldScript({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: `${site.name} — Portfolio`, inLanguage: 'en', publisher: { '@id': PERSON_ID } },
+      { '@type': 'ProfilePage', '@id': `${base}/#profile`, url: `${base}/`, name: `${site.name} — Senior UI Developer`, isPartOf: { '@id': `${base}/#website` }, mainEntity: { '@id': PERSON_ID }, inLanguage: 'en' },
+      personNode,
+      {
+        '@type': 'ProfessionalService',
+        '@id': `${base}/#service`,
+        name: `${site.name} — Front-end Development & UI/UX Design`,
+        url: `${base}/`,
+        image: `${base}/${site.ogImage}`,
+        provider: { '@id': PERSON_ID },
+        address: personNode.address,
+        email: site.email,
+        serviceType: ['Front-end development', 'React and Next.js development', 'WordPress development', 'UI/UX design', 'AI-driven web development'],
+      },
+    ],
+  });
+}
+function caseSchema(p, url, image, desc) {
+  const base = site.siteUrl;
+  const graph = [
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: `${base}/#projects` },
+      { '@type': 'ListItem', position: 3, name: p.title, item: url },
+    ] },
+    { '@type': 'CreativeWork', '@id': `${url}#work`, name: p.title, url, description: desc, keywords: p.stack.join(', '), inLanguage: 'en', ...(image ? { image } : {}), author: { '@id': PERSON_ID }, creator: { '@id': PERSON_ID },
+      about: p.card.domain },
+    { ...personNode, sameAs: personNode.sameAs },
+  ];
+  return ldScript({ '@context': 'https://schema.org', '@graph': graph });
+}
+
 function workCard(p, i) {
   const c = p.card;
   const illo = illustrationOf(p);
@@ -48,7 +107,7 @@ function workCard(p, i) {
   ].filter(Boolean).join('\n        ');
   return `    <article class="project-card reveal">
       <span class="project-num" aria-hidden="true">${pad(i + 1)}</span>
-      <div class="project-visual ${c.visual}" aria-hidden="true">${illo ? `<img class="pv-img" src="${esc(illo)}" alt="" width="800" height="320" loading="lazy" decoding="async">` : `<div class="pv-glow"></div><div class="pv-icon">${c.icon}</div>`}</div>
+      <div class="project-visual ${c.visual}"${illo ? '' : ' aria-hidden="true"'}>${illo ? `<img class="pv-img" src="${esc(illo)}" alt="${esc(p.title)} project illustration" width="800" height="320" loading="lazy" decoding="async">` : `<div class="pv-glow"></div><div class="pv-icon">${c.icon}</div>`}</div>
       <div class="project-domain">${esc(c.domain)}</div>
       <h3 class="project-title">${esc(p.title)}</h3>
       <p class="project-desc">${esc(c.summary)}</p>${links}
@@ -109,6 +168,30 @@ function fillRegion(html, name, body) {
 let index = readFileSync(join(root, 'index.html'), 'utf8');
 index = fillRegion(index, 'stats', statsHtml);
 index = fillRegion(index, 'work', workHtml);
+{
+  const title = index.match(/<title>([^<]*)<\/title>/)[1];
+  const desc = index.match(/<meta name="description" content="([^"]*)"/)[1];
+  const ogTitle = 'Pratik Patel — Senior UI Developer';
+  const ogDesc = 'React, Next.js &amp; TypeScript developer and UI/UX designer building AI-driven web experiences.';
+  const img = site.siteUrl && site.ogImage ? `${site.siteUrl}/${site.ogImage}` : '';
+  const seo = [
+    site.siteUrl ? `<link rel="canonical" href="${esc(site.siteUrl)}/">` : '',
+    '<meta property="og:type" content="website">',
+    `<meta property="og:site_name" content="${esc(site.name)}">`,
+    '<meta property="og:locale" content="en_IN">',
+    `<meta property="og:title" content="${ogTitle}">`,
+    `<meta property="og:description" content="${ogDesc}">`,
+    site.siteUrl ? `<meta property="og:url" content="${esc(site.siteUrl)}/">` : '',
+    img ? `<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Pratik Patel, Senior UI Developer: React, Next.js and AI-driven web experiences">` : '',
+    `<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:title" content="${ogTitle}">`,
+    `<meta name="twitter:description" content="${ogDesc}">`,
+    img ? `<meta name="twitter:image" content="${esc(img)}">` : '',
+  ].filter(Boolean).join('\n');
+  index = fillRegion(index, 'seo', seo);
+  index = fillRegion(index, 'jsonld', homeSchema());
+  void title; void desc;
+}
 writeFileSync(join(root, 'index.html'), index);
 
 // ---------- case study pages ----------
@@ -165,7 +248,8 @@ function casePage(p, i) {
   const desc = metaDescription(p);
   const pageTitle = `${p.title} — Case Study | ${site.name}`;
   const url = site.siteUrl ? `${site.siteUrl}/work/${p.slug}/` : '';
-  const image = site.siteUrl && site.ogImage ? `${site.siteUrl}/${site.ogImage}` : '';
+  const ogRel = existsSync(join(root, 'assets', 'images', 'og', `${p.slug}.png`)) ? `assets/images/og/${p.slug}.png` : site.ogImage;
+  const image = site.siteUrl && ogRel ? `${site.siteUrl}/${ogRel}` : '';
 
   const linkRow = p.links.map((l) => `<a class="btn-outline" href="${esc(l.url)}" ${EXT}>${esc(l.label)} ↗<span class="sr-only"> (opens in a new tab)</span></a>`).join('\n          ');
 
@@ -202,11 +286,13 @@ ${url ? `<link rel="canonical" href="${esc(url)}">\n` : ''}<meta property="og:ty
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(desc)}">
-${url ? `<meta property="og:url" content="${esc(url)}">\n` : ''}${image ? `<meta property="og:image" content="${esc(image)}">\n` : ''}<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
+${url ? `<meta property="og:url" content="${esc(url)}">\n` : ''}${image ? `<meta property="og:image" content="${esc(image)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(p.title)} case study by ${esc(site.name)}">\n<meta name="twitter:image" content="${esc(image)}">\n` : ''}<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
 <meta name="twitter:title" content="${esc(pageTitle)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+${site.siteUrl ? caseSchema(p, url, image, desc) + '\n' : ''}<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/styles.css">
 </head>
@@ -232,6 +318,12 @@ ${hero}
     <!-- IMAGE SLOT (optional): add "images" for this project in content/case-studies.mjs. Nothing renders when it is empty. -->
 ${gallery}
 ${body}
+    <nav class="case-more" aria-labelledby="more-title">
+      <h2 id="more-title">More projects</h2>
+      <ul>
+${caseStudies.filter((q) => q.slug !== p.slug).map((q) => `        <li><a href="../${q.slug}/">${esc(q.title)}</a></li>`).join('\n')}
+      </ul>
+    </nav>
     <nav class="case-nav" aria-label="Case study navigation">
       <a href="../../#projects"><span class="label">← Back</span><span class="name">Back to work</span></a>
       <a class="next" href="../${next.slug}/"><span class="label">Next project →</span><span class="name">${esc(next.title)}</span></a>
@@ -277,3 +369,48 @@ writeFileSync(
 );
 
 console.log(`Built ${caseStudies.length} case study pages, ${repos.length} repo card(s), index.html updated.`);
+
+// ---------- sitemap.xml and robots.txt ----------
+if (site.siteUrl) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = ['/', ...caseStudies.map((p) => `/work/${p.slug}/`)];
+  writeFileSync(
+    join(root, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `  <url><loc>${site.siteUrl}${u}</loc><lastmod>${today}</lastmod></url>`)
+      .join('\n')}\n</urlset>\n`,
+  );
+  writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.siteUrl}/sitemap.xml\n`);
+}
+
+// ---------- 404.html (served by the host for unknown addresses; root-relative paths) ----------
+writeFileSync(
+  join(root, '404.html'),
+  `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found | ${esc(site.name)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<main id="main" class="case-page" style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;">
+  <p class="case-crumb" style="margin-bottom:12px;">Error 404</p>
+  <h1 class="case-title">Page not found</h1>
+  <p style="color:var(--muted);margin:20px 0 32px;max-width:520px;">The page you are looking for does not exist or has moved. Try one of these instead.</p>
+  <div class="case-links">
+    <a class="btn-outline" href="/">Home</a>
+    <a class="btn-outline" href="/#projects">Selected work</a>
+    <a class="btn-outline" href="/#contact">Contact</a>
+  </div>
+</main>
+</body>
+</html>
+`,
+);
