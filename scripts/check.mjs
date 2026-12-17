@@ -195,6 +195,17 @@ for (const p of pages) if (/<script(?![^>]*(?:src=|type="application\/ld\+json")
   }
 }
 
+// 9f. SEO wording: the home page must keep its key search phrases (visible text, title and description)
+{
+  const idx = read('index.html');
+  const visible = stripNonText(idx).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  const head = (idx.match(/<title>[^<]*<\/title>/)?.[0] ?? '') + (idx.match(/<meta name="description" content="[^"]*"/)?.[0] ?? '');
+  for (const phrase of ['Hire Pratik Patel', 'React', 'Next.js', 'WordPress', 'Ahmedabad', 'front-end developer', 'frontend developer', 'UI/UX', 'product design', 'UI designer', 'UX designer', 'web designer'])
+    if (!visible.toLowerCase().includes(phrase.toLowerCase())) fail('index.html', `visible text is missing the phrase "${phrase}"`);
+  for (const phrase of ['Hire Pratik Patel', 'React', 'Next.js', 'WordPress'])
+    if (!head.replace(/&amp;/g, '&').includes(phrase)) fail('index.html', `title/description is missing "${phrase}"`);
+}
+
 // 10. Banned strings anywhere the site could publish them
 const publishable = [...pages, 'assets/styles.css', 'assets/site.js', 'package.json'];
 for (const f of readdirSync(join(root, 'content'))) if (/\.(mjs|json|js)$/.test(f)) publishable.push(join('content', f));

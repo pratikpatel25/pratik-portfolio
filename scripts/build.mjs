@@ -45,7 +45,7 @@ const personNode = {
   '@id': PERSON_ID,
   name: site.name,
   jobTitle: 'Senior UI Developer',
-  description: 'Senior UI Developer and UI/UX designer with 8+ years of experience in React, Next.js, TypeScript, WordPress and AI-driven web development.',
+  description: 'Senior front-end and UI developer and UI/UX designer in Ahmedabad, India, available to hire for React, Next.js, TypeScript, WordPress and AI-driven web development.',
   email: site.email,
   ...(site.siteUrl ? { url: `${site.siteUrl}/` } : {}),
   address: { '@type': 'PostalAddress', addressLocality: 'Ahmedabad', addressRegion: 'Gujarat', addressCountry: 'IN' },
@@ -55,7 +55,7 @@ const personNode = {
     'https://www.linkedin.com/in/pratik-patel-21355a159/',
     'https://www.behance.net/pratikpatel173',
   ],
-  knowsAbout: ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'UI/UX Design', 'Figma', 'WordPress', 'SEO', 'Web accessibility', 'AI-driven web development'],
+  knowsAbout: ['React.js', 'Next.js', 'TypeScript', 'JavaScript', 'Frontend development', 'UI design', 'UX design', 'UI/UX Design', 'Product design', 'Web design', 'Wireframing', 'Prototyping', 'Figma', 'WordPress', 'SEO', 'Web accessibility', 'AI-driven web development'],
 };
 const ldScript = (obj) => `<script type="application/ld+json">\n${JSON.stringify(obj).replace(/</g, '\\u003c')}\n</script>`;
 function homeSchema() {
@@ -65,18 +65,18 @@ function homeSchema() {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: `${site.name} — Portfolio`, inLanguage: 'en', publisher: { '@id': PERSON_ID } },
-      { '@type': 'ProfilePage', '@id': `${base}/#profile`, url: `${base}/`, name: `${site.name} — Senior UI Developer`, isPartOf: { '@id': `${base}/#website` }, mainEntity: { '@id': PERSON_ID }, inLanguage: 'en' },
+      { '@type': 'ProfilePage', '@id': `${base}/#profile`, url: `${base}/`, name: `Hire ${site.name} — Senior Front-end & UI/UX Developer`, isPartOf: { '@id': `${base}/#website` }, mainEntity: { '@id': PERSON_ID }, inLanguage: 'en' },
       personNode,
       {
         '@type': 'ProfessionalService',
         '@id': `${base}/#service`,
-        name: `${site.name} — Front-end Development & UI/UX Design`,
+        name: `Hire ${site.name} — Front-end Development, WordPress & UI/UX Design`,
         url: `${base}/`,
         image: `${base}/${site.ogImage}`,
         provider: { '@id': PERSON_ID },
         address: personNode.address,
         email: site.email,
-        serviceType: ['Front-end development', 'React and Next.js development', 'WordPress development', 'UI/UX design', 'AI-driven web development'],
+        serviceType: ['Front-end development', 'Frontend developer services', 'React and Next.js development', 'WordPress development', 'UI/UX design', 'Product design', 'Web design', 'AI-driven web development'],
       },
     ],
   });
@@ -188,8 +188,8 @@ index = fillRegion(index, 'contactform', contactFormHtml());
 {
   const title = index.match(/<title>([^<]*)<\/title>/)[1];
   const desc = index.match(/<meta name="description" content="([^"]*)"/)[1];
-  const ogTitle = 'Pratik Patel — Senior UI Developer';
-  const ogDesc = 'React, Next.js &amp; TypeScript developer and UI/UX designer building AI-driven web experiences.';
+  const ogTitle = 'Hire Pratik Patel — Senior Front-end &amp; UI/UX Developer';
+  const ogDesc = 'Hire a React, Next.js, TypeScript and WordPress developer and UI/UX designer in Ahmedabad, India, building fast, accessible and AI-driven websites.';
   const img = site.siteUrl && site.ogImage ? `${site.siteUrl}/${site.ogImage}` : '';
   const seo = [
     site.siteUrl ? `<link rel="canonical" href="${esc(site.siteUrl)}/">` : '',
@@ -199,7 +199,7 @@ index = fillRegion(index, 'contactform', contactFormHtml());
     `<meta property="og:title" content="${ogTitle}">`,
     `<meta property="og:description" content="${ogDesc}">`,
     site.siteUrl ? `<meta property="og:url" content="${esc(site.siteUrl)}/">` : '',
-    img ? `<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Pratik Patel, Senior UI Developer: React, Next.js and AI-driven web experiences">` : '',
+    img ? `<meta property="og:image" content="${esc(img)}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Hire Pratik Patel, senior front-end and UI/UX developer: React, Next.js, WordPress and AI-driven web experiences">` : '',
     `<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">`,
     `<meta name="twitter:title" content="${ogTitle}">`,
     `<meta name="twitter:description" content="${ogDesc}">`,
